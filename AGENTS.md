@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Cursor parallax uses CSS vars --mx/--my set on the page root via one rAF-throttled pointermove listener; why: avoids per-frame React re-renders.
