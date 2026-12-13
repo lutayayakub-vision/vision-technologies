@@ -173,4 +173,6 @@
 @utility animate-floaty { animation: floaty 6s ease-in-out infinite; }
 @utility animate-blob { animation: blob 14s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .animate-floaty, .animate-blob { animation: none; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }

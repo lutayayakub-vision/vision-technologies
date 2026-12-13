@@ -29,4 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Ambient cursor parallax uses CSS vars --mx/--my on the page root, while the hero showcase uses Motion springs with per-layer transforms; why: both avoid per-frame React re-renders, and the hero needs independent depth, tilt and recentering.
+- Ambient cursor parallax uses CSS vars --mx/--my on the page root, while the hero showcase and glass cards use Motion springs with per-layer transforms; why: both avoid per-frame React re-renders, and interactive surfaces need independent depth, tilt and recentering.
+- International navigation, service, process, region and currency copy lives in src/lib/site-content.ts; why: visitor-facing strings and currency options can be localized without changing the page components.
+- Quote requests use the submitQuote server function, private quote_submissions storage and notifyOwner; why: public visitors can send a request without gaining read access, while the project owner receives each genuine enquiry.
