@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Cursor parallax uses CSS vars --mx/--my set on the page root via one rAF-throttled pointermove listener; why: avoids per-frame React re-renders.
+- Ambient cursor parallax uses CSS vars --mx/--my on the page root, while the hero showcase uses Motion springs with per-layer transforms; why: both avoid per-frame React re-renders, and the hero needs independent depth, tilt and recentering.

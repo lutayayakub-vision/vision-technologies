@@ -1,5 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import phone from "../assets/phone.png.asset.json";
 import laptop from "../assets/laptop.png.asset.json";
 import bench from "../assets/bench.png.asset.json";
@@ -75,6 +92,261 @@ function TiltCard({ children, className = "" }: { children: ReactNode; className
   );
 }
 
+type ShowcaseLayerProps = {
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  depth: number;
+  tilt: number;
+  idle: boolean;
+  className: string;
+  children: ReactNode;
+  testId: string;
+  floatDuration?: number;
+  floatDelay?: number;
+};
+
+function ShowcaseLayer({
+  x,
+  y,
+  depth,
+  tilt,
+  idle,
+  className,
+  children,
+  testId,
+  floatDuration = 6,
+  floatDelay = 0,
+}: ShowcaseLayerProps) {
+  const reduceMotion = useReducedMotion();
+  const layerX = useTransform(x, [-0.5, 0.5], [-depth, depth]);
+  const layerY = useTransform(y, [-0.5, 0.5], [-depth, depth]);
+  const rotateX = useTransform(y, [-0.5, 0.5], [tilt, -tilt]);
+  const rotateY = useTransform(x, [-0.5, 0.5], [-tilt, tilt]);
+
+  return (
+    <motion.div
+      data-testid={testId}
+      className={`absolute ${className}`}
+      style={{
+        x: reduceMotion ? 0 : layerX,
+        y: reduceMotion ? 0 : layerY,
+        rotateX: reduceMotion ? 0 : rotateX,
+        rotateY: reduceMotion ? 0 : rotateY,
+        transformPerspective: 1000,
+        transformStyle: "preserve-3d",
+      }}
+    >
+      <motion.div
+        animate={!reduceMotion && idle ? { y: [0, -9, 0] } : { y: 0 }}
+        transition={
+          !reduceMotion && idle
+            ? { duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay: floatDelay }
+            : { duration: 0.35 }
+        }
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function HeroSection() {
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const springX = useSpring(pointerX, { stiffness: 95, damping: 19, mass: 0.65 });
+  const springY = useSpring(pointerY, { stiffness: 95, damping: 19, mass: 0.65 });
+  const spotlightX = useTransform(springX, [-0.5, 0.5], ["16%", "84%"]);
+  const spotlightY = useTransform(springY, [-0.5, 0.5], ["12%", "88%"]);
+  const spotlight = useMotionTemplate`radial-gradient(34rem circle at ${spotlightX} ${spotlightY}, color-mix(in oklab, var(--primary) 17%, transparent), transparent 72%)`;
+  const reduceMotion = useReducedMotion();
+  const [idle, setIdle] = useState(true);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+    };
+  }, []);
+
+  const move = (event: ReactPointerEvent<HTMLElement>) => {
+    if (reduceMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
+    pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
+    setIdle(false);
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => setIdle(true), 1600);
+  };
+
+  const leave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+    setIdle(true);
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+  };
+
+  return (
+    <section
+      data-testid="hero-section"
+      onPointerMove={move}
+      onPointerLeave={leave}
+      className="relative mx-auto grid w-[min(1200px,calc(100%-2rem))] items-center gap-10 py-20 lg:grid-cols-2 lg:py-28"
+    >
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-10 -z-10 opacity-80"
+          style={{ background: spotlight }}
+        />
+      )}
+
+      <div className="relative z-20">
+        <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold shadow-lg shadow-primary/10">
+          <span className="h-2 w-2 rounded-full bg-secondary shadow-[0_0_12px_var(--secondary)]" />
+          Same-day repairs available
+        </span>
+        <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+          Broken tech? <br />
+          <span className="text-gradient">We bring it back to life.</span>
+        </h1>
+        <p className="mt-6 max-w-lg text-lg font-medium text-muted-foreground">
+          Vision Technologies & Repair fixes phones, laptops and PCs fast — with genuine parts, honest prices and a warranty on every job.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-4">
+          <a
+            href="#contact"
+            className="bg-brand action-sheen rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-xl shadow-primary/25 transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span className="relative z-10">Get a free quote</span>
+          </a>
+          <a
+            href="#services"
+            className="glass action-sheen rounded-full px-7 py-3.5 font-semibold transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span className="relative z-10">Explore services</span>
+          </a>
+        </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          {[
+            ["10k+", "Devices fixed"],
+            ["30 min", "Avg. screen fix"],
+            ["4.9★", "Customer rating"],
+          ].map(([value, label]) => (
+            <div
+              key={label}
+              className="glass action-sheen min-w-28 rounded-2xl px-4 py-3 transition-transform duration-300 hover:-translate-y-1.5 hover:scale-[1.02]"
+            >
+              <div className="relative z-10 font-display text-2xl font-bold text-gradient">{value}</div>
+              <div className="relative z-10 text-xs font-medium text-muted-foreground">{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative h-[500px] sm:h-[600px]" style={{ perspective: "1200px" }}>
+        <ShowcaseLayer
+          x={springX}
+          y={springY}
+          depth={34}
+          tilt={5}
+          idle={idle}
+          testId="laptop-showcase"
+          className="right-0 top-0 z-10 w-[66%] sm:w-[62%] lg:w-[70%]"
+          floatDuration={7}
+        >
+          <div className="relative">
+            <div aria-hidden="true" className="absolute -inset-8 rounded-full bg-primary/25 blur-3xl" />
+            <div className="glass-showcase relative rounded-[2rem] p-3">
+              <div className="flex items-center justify-between px-2 pb-3 pt-1 text-xs font-semibold">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-primary" /> Laptop repair
+                </span>
+                <span className="text-muted-foreground">01</span>
+              </div>
+              <div className="overflow-hidden rounded-[1.35rem] border border-glass-highlight bg-glass">
+                <img
+                  src={laptop.url}
+                  alt="Laptop with glowing circuits"
+                  fetchPriority="high"
+                  width={1254}
+                  height={1254}
+                  className="aspect-square w-full object-cover"
+                />
+              </div>
+              <div className="px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground">Diagnose. Repair. Restore.</div>
+            </div>
+          </div>
+        </ShowcaseLayer>
+
+        <ShowcaseLayer
+          x={springX}
+          y={springY}
+          depth={-48}
+          tilt={7}
+          idle={idle}
+          testId="phone-showcase"
+          className="bottom-0 left-0 z-20 w-[43%]"
+          floatDuration={6}
+          floatDelay={-2}
+        >
+          <div className="relative">
+            <div aria-hidden="true" className="absolute -inset-7 rounded-full bg-secondary/25 blur-3xl" />
+            <div className="glass-showcase relative rounded-[1.75rem] p-2.5">
+              <div className="flex items-center gap-2 px-1.5 pb-2.5 pt-1 text-[0.7rem] font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Phone repair
+              </div>
+              <div className="overflow-hidden rounded-[1.15rem] border border-glass-highlight bg-glass">
+                <img
+                  src={phone.url}
+                  alt="Smartphone being repaired"
+                  fetchPriority="high"
+                  width={1145}
+                  height={1374}
+                  className="aspect-[1145/1374] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </ShowcaseLayer>
+
+        <ShowcaseLayer
+          x={springX}
+          y={springY}
+          depth={62}
+          tilt={10}
+          idle={idle}
+          testId="repair-status-pill"
+          className="left-[38%] top-[46%] z-30"
+          floatDuration={5}
+          floatDelay={-1}
+        >
+          <div className="glass-showcase rounded-2xl px-4 py-3 whitespace-nowrap">
+            <div className="text-xs font-medium text-muted-foreground">Repair status</div>
+            <div className="font-display font-bold">Screen replaced <span className="text-primary">✓</span></div>
+          </div>
+        </ShowcaseLayer>
+
+        <ShowcaseLayer
+          x={springX}
+          y={springY}
+          depth={-26}
+          tilt={8}
+          idle={idle}
+          testId="warranty-pill"
+          className="bottom-8 right-1 z-30"
+          floatDuration={6.5}
+          floatDelay={-3}
+        >
+          <div className="glass-showcase rounded-2xl px-4 py-3 whitespace-nowrap">
+            <div className="text-xs font-medium text-muted-foreground">Warranty</div>
+            <div className="font-display font-bold text-gradient">90 days</div>
+          </div>
+        </ShowcaseLayer>
+      </div>
+    </section>
+  );
+}
+
 const services = [
   { icon: "📱", title: "Phone Repair", text: "Cracked screens, batteries, charging ports, cameras and water damage — iPhone, Samsung and more." },
   { icon: "💻", title: "Laptop Repair", text: "Screens, keyboards, hinges, overheating, motherboard and battery replacements for every brand." },
@@ -125,53 +397,7 @@ function Index() {
 
       <main id="top" className="relative z-10">
         {/* Hero */}
-        <section className="mx-auto grid w-[min(1200px,calc(100%-2rem))] items-center gap-10 py-20 lg:grid-cols-2 lg:py-28">
-          <div>
-            <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium">
-              <span className="h-2 w-2 rounded-full bg-secondary" /> Same-day repairs available
-            </span>
-            <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-              Broken tech? <br />
-              <span className="text-gradient">We bring it back to life.</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              Vision Technologies & Repair fixes phones, laptops and PCs fast — with genuine parts, honest prices and a warranty on every job.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#contact" className="bg-brand rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-xl transition-transform hover:scale-105">
-                Get a free quote
-              </a>
-              <a href="#services" className="glass rounded-full px-7 py-3.5 font-semibold transition-transform hover:scale-105">
-                Explore services
-              </a>
-            </div>
-            <div className="mt-10 flex gap-8">
-              {[["10k+", "Devices fixed"], ["30 min", "Avg. screen fix"], ["4.9★", "Customer rating"]].map(([a, b]) => (
-                <div key={b}>
-                  <div className="font-display text-3xl font-bold text-gradient">{a}</div>
-                  <div className="text-sm text-muted-foreground">{b}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative h-[460px] md:h-[560px]">
-            <div style={depth(25)} className="absolute right-0 top-0 w-[62%]">
-              <img src={laptop.url} alt="Laptop with glowing circuits" fetchPriority="high" className="animate-floaty w-full rounded-[2rem] drop-shadow-2xl" />
-            </div>
-            <div style={depth(-45)} className="absolute bottom-0 left-0 w-[50%]">
-              <img src={phone.url} alt="Smartphone being repaired" fetchPriority="high" className="animate-floaty w-full rounded-[2rem] drop-shadow-2xl" style={{ animationDelay: "-3s" }} />
-            </div>
-            <div style={depth(60)} className="glass absolute left-[42%] top-[38%] rounded-2xl px-4 py-3">
-              <div className="text-xs text-muted-foreground">Repair status</div>
-              <div className="font-display font-bold">Screen replaced ✓</div>
-            </div>
-            <div style={depth(-20)} className="glass absolute right-4 bottom-10 rounded-2xl px-4 py-3">
-              <div className="text-xs text-muted-foreground">Warranty</div>
-              <div className="font-display font-bold text-gradient">90 days</div>
-            </div>
-          </div>
-        </section>
+        <HeroSection />
 
         {/* Services */}
         <section id="services" className="mx-auto w-[min(1200px,calc(100%-2rem))] py-20">
