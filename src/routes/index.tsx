@@ -541,7 +541,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="relative z-10 py-10 text-center text-sm text-muted-foreground">
+      <footer className="glass relative z-10 mx-auto mb-6 w-[min(1200px,calc(100%-2rem))] rounded-full px-6 py-6 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} Vision Technologies & Repair. All rights reserved.
       </footer>
       <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} initialDevice={quoteDevice} />

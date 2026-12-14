@@ -21,7 +21,7 @@ type QuoteDialogProps = {
   initialDevice: DeviceType;
 };
 
-const fieldClass = "mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground outline-hidden transition focus:border-primary focus:ring-3 focus:ring-primary/20";
+const fieldClass = "mt-2 w-full glass rounded-xl px-4 py-3 text-sm text-foreground outline-hidden transition focus:border-primary focus:ring-3 focus:ring-primary/20";
 
 export function QuoteDialog({ open, onOpenChange, initialDevice }: QuoteDialogProps) {
   const reduceMotion = useReducedMotion();
