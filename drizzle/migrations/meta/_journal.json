@@ -8,6 +8,13 @@
       "when": 1797151623209,
       "tag": "0000_create_quote_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797348778377,
+      "tag": "0001_add_product_catalog_and_owner_access",
+      "breakpoints": true
     }
   ]
 }

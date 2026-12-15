@@ -32,3 +32,6 @@ use the editor.
 - Ambient cursor parallax uses CSS vars --mx/--my on the page root, while the hero showcase and glass cards use Motion springs with per-layer transforms; why: both avoid per-frame React re-renders, and interactive surfaces need independent depth, tilt and recentering.
 - International navigation, service, process, region and currency copy lives in src/lib/site-content.ts; why: visitor-facing strings and currency options can be localized without changing the page components.
 - Quote requests use the submitQuote server function, private quote_submissions storage and notifyOwner; why: public visitors can send a request without gaining read access, while the project owner receives each genuine enquiry.
+- Product management lives under src/routes/_authenticated/products/manage.tsx with admin checks enforced by has_role in every mutation and storage policy; why: the page guard alone cannot protect the public catalog or owner uploads.
+- Product photos stay in the private product-images bucket and are displayed through short-lived signed URLs; why: workspace policy blocks public buckets and customer images must not become permanent public links.
+- Product prices are entered as decimal major units, converted with priceToCents and stored as integer cents; why: floating-point storage must not change displayed prices.

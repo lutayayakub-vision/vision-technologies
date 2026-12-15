@@ -1,4 +1,5 @@
 export const navigation = [
+  { label: "Shop", href: "#shop" },
   { label: "Services", href: "#services" },
   { label: "Global Process", href: "#global-process" },
   { label: "Warranty & Trust", href: "#warranty-trust" },
