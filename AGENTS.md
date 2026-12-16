@@ -35,3 +35,5 @@ use the editor.
 - Product management lives under src/routes/_authenticated/products/manage.tsx with admin checks enforced by has_role in every mutation and storage policy; why: the page guard alone cannot protect the public catalog or owner uploads.
 - Product photos stay in the private product-images bucket and are displayed through short-lived signed URLs; why: workspace policy blocks public buckets and customer images must not become permanent public links.
 - Product prices are entered as decimal major units, converted with priceToCents and stored as integer cents; why: floating-point storage must not change displayed prices.
+
+- Serialize the per-request TanStack Query cache through the router dehydration hooks; why: server-rendered product image links and client hydration must share the same initial data.

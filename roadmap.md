@@ -1,6 +1,6 @@
 # Current work
 
-- Add secure owner sign-in and product-manager permissions.
-- Add product photo uploads, product publishing and removal.
-- Show published products on the homepage with product enquiries.
-- Verify the owner workflow and public catalog in the browser.
+- Connect real shop contact details — waiting for the owner’s phone, WhatsApp number or email.
+- Approve the owner’s product-manager account — waiting for the owner to sign in once using Product manager in the website footer.
+
+Product uploads, public catalog, publishing, hiding, stock changes and removal were verified with a temporary test manager; test content and permissions were removed.

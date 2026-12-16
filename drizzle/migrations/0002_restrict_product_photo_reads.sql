@@ -1,0 +1,3 @@
+drop policy "Anyone can view product photos" on storage.objects;
+create policy "Visitors can view published product photos" on storage.objects for select to anon, authenticated using (bucket_id = 'product-images' and exists (select 1 from public.products where products.image_path = storage.objects.name and products.published));
+create policy "Admins can view all product photos" on storage.objects for select to authenticated using (bucket_id = 'product-images' and public.has_role(auth.uid(), 'admin'));

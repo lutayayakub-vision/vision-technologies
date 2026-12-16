@@ -22,9 +22,8 @@ import laptop from "../assets/laptop.png.asset.json";
 import bench from "../assets/bench.png.asset.json";
 import { ArrowRight, Check, CircuitBoard, Clock3, Laptop, PackageCheck, PackageOpen, ShieldCheck, ShoppingBag, Smartphone } from "lucide-react";
 import { QuoteDialog } from "@/components/quote-dialog";
-import { ProductEnquiryDialog } from "@/components/product-enquiry-dialog";
 import { formatProductPrice } from "@/lib/product-pricing";
-import { publicProductsQueryOptions, type Product } from "@/lib/products";
+import { publicProductsQueryOptions } from "@/lib/products";
 import {
   navigation,
   processSteps,
@@ -392,14 +391,14 @@ const serviceIcons = {
   shipping: PackageCheck,
 };
 
-function ProductsSection({ onEnquire }: { onEnquire: (product: Product) => void }) {
+function ProductsSection() {
   const { data: products } = useSuspenseQuery(publicProductsQueryOptions());
 
   return (
     <section id="shop" className="mx-auto w-[min(1200px,calc(100%-2rem))] scroll-mt-36 py-20">
       <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Vision product collection</span>
       <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Tech you can <span className="text-gradient">make yours.</span></h2>
-      <p className="mt-4 max-w-2xl text-muted-foreground">Explore products selected by the Vision team. Send an enquiry to confirm availability, final pricing and delivery before making a decision.</p>
+      <p className="mt-4 max-w-2xl text-muted-foreground">Explore products selected by the Vision team. Contact the shop directly to confirm availability, pricing and delivery.</p>
       {products.length === 0 ? (
         <div className="glass mt-12 rounded-3xl p-10 text-center"><PackageOpen className="mx-auto h-10 w-10 text-primary" /><h3 className="mt-4 font-display text-xl font-bold">New products are being prepared</h3><p className="mt-2 text-sm text-muted-foreground">Check back soon or send a repair quote request today.</p></div>
       ) : (
@@ -416,7 +415,7 @@ function ProductsSection({ onEnquire }: { onEnquire: (product: Product) => void 
                   <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{product.description || "Contact the team for full product details."}</p>
                   <div className="mt-auto pt-5">
                     <p className="mb-3 text-xs font-semibold text-primary">{product.inStock ? "In stock" : "Ask about availability"}</p>
-                    <button type="button" onClick={() => onEnquire(product)} className="glass action-sheen flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"><span className="relative z-10">Request this product</span><ArrowRight className="relative z-10 h-4 w-4" /></button>
+                    <a href="#shop-contact" className="glass action-sheen flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"><span className="relative z-10">Contact the shop</span><ArrowRight className="relative z-10 h-4 w-4" /></a>
                   </div>
                 </div>
               </div>
@@ -431,7 +430,6 @@ function ProductsSection({ onEnquire }: { onEnquire: (product: Product) => void 
 function Index() {
   const scene = useCursorParallax();
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [enquiryProduct, setEnquiryProduct] = useState<Product | null>(null);
   const [quoteDevice, setQuoteDevice] = useState<DeviceType>("Smartphone & Tablet");
   const openQuote = (device: DeviceType = "Smartphone & Tablet") => {
     setQuoteDevice(device);
@@ -512,7 +510,13 @@ function Index() {
           </div>
         </section>
 
-        <ProductsSection onEnquire={setEnquiryProduct} />
+        <ProductsSection />
+        <section id="shop-contact" className="mx-auto w-[min(1200px,calc(100%-2rem))] scroll-mt-36 pb-12">
+          <div className="glass-showcase rounded-3xl p-8">
+            <h2 className="font-display text-2xl font-bold">Contact the shop</h2>
+            <p className="mt-3 text-muted-foreground">Shop contact details will be available here soon. Purchases are arranged directly with the Vision team; no payment is taken on this website.</p>
+          </div>
+        </section>
 
         {/* Global process */}
         <section id="global-process" className="mx-auto grid w-[min(1200px,calc(100%-2rem))] scroll-mt-36 items-center gap-12 py-20 lg:grid-cols-2">
@@ -592,7 +596,6 @@ function Index() {
         <Link to="/products/manage" className="font-semibold text-primary transition-colors hover:text-foreground">Product manager</Link>
       </footer>
       <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} initialDevice={quoteDevice} />
-      <ProductEnquiryDialog product={enquiryProduct} onClose={() => setEnquiryProduct(null)} />
     </div>
   );
 }
