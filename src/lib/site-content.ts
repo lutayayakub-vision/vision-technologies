@@ -43,14 +43,14 @@ export const services = [
 
 export const processSteps = [
   { n: "01", title: "Booking / Quote", text: "Tell us the device, issue, region and preferred currency. We confirm the repair path before work begins." },
-  { n: "02", title: "Express Drop-Off or Insured Shipping", text: "Choose a same-day walk-in where available or follow our insured mail-in packing guidance." },
+  { n: "02", title: "Express Drop-Off or Insured Shipping", text: "Choose a same-day walk-in in Uganda or follow our insured mail-in packing guidance." },
   { n: "03", title: "Precision Repair & Quality Check", text: "A technician completes the repair, then tests the device and checks the work against your quote." },
   { n: "04", title: "Covered Delivery", text: "Collect in person or receive your tracked return, with warranty coverage included for the completed repair." },
 ] as const;
 
 export const trustItems = [
   { title: "International Warranty Coverage", text: "Your 90-day repair coverage stays attached to the documented work, including approved mail-in repairs." },
-  { title: "Global Express & Walk-In Service", text: "Same-day walk-in where available, with express courier options and clear international timing." },
+  { title: "Global Express & Walk-In Service", text: "Based in Uganda, we offer same-day local walk-in service, express courier options and clear international timing." },
   { title: "Multi-Currency Quotes", text: "Request your quote in USD ($) by default or choose another major currency for a clearer conversation." },
 ] as const;
 
@@ -71,7 +71,7 @@ export const issues = [
 ] as const;
 
 export const regions = [
-  "Local walk-in / drop-off",
+  "Uganda — walk-in / drop-off",
   "Africa — mail-in",
   "Asia-Pacific — mail-in",
   "Europe — mail-in",

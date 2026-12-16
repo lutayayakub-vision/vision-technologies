@@ -38,10 +38,10 @@ export const Route = createFileRoute("/")({
   notFoundComponent: () => <main className="grid min-h-screen place-items-center bg-background"><p>Page not found.</p></main>,
   head: () => ({
     meta: [
-      { title: "Vision Technologies & Repair — Global Device Repair" },
-      { name: "description", content: "International phone, laptop and PC repair with same-day walk-in where available, express mail-in, multi-currency quotes and 90-day warranty coverage." },
-      { property: "og:title", content: "Vision Technologies & Repair — Global Device Repair" },
-      { property: "og:description", content: "Expert device repair for local walk-in and international mail-in customers, with clear timing and multi-currency quotes." },
+      { title: "Vision Technologies & Repair — Uganda & Global Device Repair" },
+      { name: "description", content: "Uganda-based phone, laptop and PC repair with same-day walk-in, express international mail-in, multi-currency quotes and 90-day warranty coverage." },
+      { property: "og:title", content: "Vision Technologies & Repair — Uganda & Global Device Repair" },
+      { property: "og:description", content: "Expert device repair in Uganda and for international mail-in customers, with clear timing and multi-currency quotes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -239,14 +239,14 @@ function HeroSection({ onQuote }: { onQuote: () => void }) {
       <div className="relative z-20">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold shadow-lg shadow-primary/10">
           <span className="h-2 w-2 rounded-full bg-secondary shadow-[0_0_12px_var(--secondary)]" />
-          Same-day walk-in • Global express mail-in
+          Uganda walk-ins • Global express mail-in
         </span>
         <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
           Broken tech? <br />
           <span className="text-gradient">We bring it back to life.</span>
         </h1>
         <p className="mt-6 max-w-lg text-lg font-medium text-muted-foreground">
-          Vision Technologies & Repair fixes phones, laptops and PCs fast — with clear international quotes, insured mail-in options and a warranty on every completed job.
+          Based in Uganda, Vision Technologies & Repair fixes phones, laptops and PCs fast — with clear international quotes, insured mail-in options and a warranty on every completed job.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <button
@@ -514,7 +514,7 @@ function Index() {
         <section id="shop-contact" className="mx-auto w-[min(1200px,calc(100%-2rem))] scroll-mt-36 pb-12">
           <div className="glass-showcase rounded-3xl p-8">
             <h2 className="font-display text-2xl font-bold">Contact the shop</h2>
-            <p className="mt-3 text-muted-foreground">Shop contact details will be available here soon. Purchases are arranged directly with the Vision team; no payment is taken on this website.</p>
+            <p className="mt-3 text-muted-foreground">Vision Technologies & Repair is based in Uganda. Phone, WhatsApp and email details will be added here soon. Purchases are arranged directly with the Vision team; no payment is taken on this website.</p>
           </div>
         </section>
 

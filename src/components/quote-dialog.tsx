@@ -113,7 +113,7 @@ export function QuoteDialog({ open, onOpenChange, initialDevice }: QuoteDialogPr
                         <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Free repair quote</span>
                         <Dialog.Title className="mt-2 pr-10 font-display text-3xl font-bold md:text-4xl">Tell us what needs fixing.</Dialog.Title>
                         <Dialog.Description className="mt-3 max-w-xl text-sm text-muted-foreground">
-                          International mail-in and local walk-in requests welcome. No payment is taken here.
+                          Uganda walk-in and international mail-in requests welcome. No payment is taken here.
                         </Dialog.Description>
 
                         <form onSubmit={send} className="mt-7 grid gap-5 sm:grid-cols-2">
