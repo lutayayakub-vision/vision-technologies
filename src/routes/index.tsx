@@ -22,6 +22,7 @@ import laptop from "../assets/laptop.png.asset.json";
 import bench from "../assets/bench.png.asset.json";
 import { ArrowRight, Check, CircuitBoard, Clock3, Laptop, PackageCheck, PackageOpen, ShieldCheck, ShoppingBag, Smartphone } from "lucide-react";
 import { QuoteDialog } from "@/components/quote-dialog";
+import { CinematicPhoto } from "@/components/cinematic-photo";
 import { formatProductPrice } from "@/lib/product-pricing";
 import { publicProductsQueryOptions } from "@/lib/products";
 import {
@@ -301,7 +302,7 @@ function HeroSection({ onQuote }: { onQuote: () => void }) {
                 <span className="text-muted-foreground">01</span>
               </div>
               <div className="overflow-hidden rounded-[1.35rem] border border-glass-highlight bg-glass">
-                <img
+                <CinematicPhoto
                   src={laptop.url}
                   alt="Laptop with glowing circuits"
                   fetchPriority="high"
@@ -333,7 +334,7 @@ function HeroSection({ onQuote }: { onQuote: () => void }) {
                 <span className="h-1.5 w-1.5 rounded-full bg-secondary" /> Phone repair
               </div>
               <div className="overflow-hidden rounded-[1.15rem] border border-glass-highlight bg-glass">
-                <img
+                <CinematicPhoto
                   src={phone.url}
                   alt="Smartphone being repaired"
                   fetchPriority="high"
@@ -407,7 +408,7 @@ function ProductsSection() {
             <TiltCard key={product.id} className="h-full">
               <div className="flex h-full flex-col p-4">
                 <div className="relative overflow-hidden rounded-2xl bg-primary/10">
-                  {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" width={640} height={480} className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="grid aspect-[4/3] place-items-center"><ShoppingBag className="h-12 w-12 text-primary" /></div>}
+                  {product.imageUrl ? <CinematicPhoto src={product.imageUrl} alt={product.name} loading="lazy" width={640} height={480} className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center"><ShoppingBag className="h-12 w-12 text-primary" /></div>}
                   <span className="glass-showcase absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold">{product.category}</span>
                 </div>
                 <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
@@ -522,7 +523,7 @@ function Index() {
         <section id="global-process" className="mx-auto grid w-[min(1200px,calc(100%-2rem))] scroll-mt-36 items-center gap-12 py-20 lg:grid-cols-2">
           <TiltCard className="p-3">
             <div className="relative overflow-hidden rounded-2xl">
-              <img src={bench.url} alt="Technician repairing a phone motherboard" loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <CinematicPhoto src={bench.url} alt="Technician repairing a phone motherboard" loading="lazy" width={1200} height={800} className="aspect-[3/2] w-full object-cover" />
               <div className="glass-showcase absolute bottom-4 left-4 right-4 rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-sm font-bold"><PackageCheck className="h-5 w-5 text-primary" aria-hidden="true" /> Global Express & Walk-In Service</div>
                 <p className="mt-1 text-xs text-muted-foreground">24–72h express courier turnaround alongside same-day walk-in where available.</p>
