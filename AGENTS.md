@@ -33,7 +33,7 @@ use the editor.
 - International navigation, service, process, region and currency copy lives in src/lib/site-content.ts; why: visitor-facing strings and currency options can be localized without changing the page components.
 - Quote requests use the submitQuote server function, private quote_submissions storage and notifyOwner; why: public visitors can send a request without gaining read access, while the project owner receives each genuine enquiry.
 - Product management lives under src/routes/_authenticated/products/manage.tsx with admin checks enforced by has_role in every mutation and storage policy; why: the page guard alone cannot protect the public catalog or owner uploads.
-- Product photos stay in the private product-images bucket and are displayed through short-lived signed URLs; why: workspace policy blocks public buckets and customer images must not become permanent public links.
+- Product photos stay in private storage with no direct visitor read policy; public catalog queries verify publication with the public client before server-only signing of those rows, while managers sign with their authenticated client; why: visitors must not enumerate storage or obtain links for hidden products.
 - Product prices are entered as decimal major units, converted with priceToCents and stored as integer cents; why: floating-point storage must not change displayed prices.
 
 - Serialize the per-request TanStack Query cache through the router dehydration hooks; why: server-rendered product image links and client hydration must share the same initial data.

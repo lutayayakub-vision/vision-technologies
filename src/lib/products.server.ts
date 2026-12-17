@@ -49,3 +49,12 @@ export async function withSignedProductImages(
     published: row.published,
   }));
 }
+
+// Only rows returned by the public, publication-filtered query may reach this helper.
+// Recheck publication before using privileged storage signing; never accept paths from callers.
+export async function withSignedPublicProductImages(
+  client: SupabaseClient<Database>,
+  rows: ProductRow[],
+): Promise<Product[]> {
+  return withSignedProductImages(client, rows.filter((row) => row.published === true));
+}

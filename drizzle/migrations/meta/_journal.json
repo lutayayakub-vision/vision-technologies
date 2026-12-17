@@ -22,6 +22,13 @@
       "when": 1797396478119,
       "tag": "0002_restrict_product_photo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797489262329,
+      "tag": "0003_remove_direct_visitor_product_photo_access",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { currencyCodes } from "./site-content";
 import { priceToCents } from "./product-pricing";
-import { createPublicProductClient, productColumns, withSignedProductImages } from "./products.server";
+import { createPublicProductClient, productColumns, withSignedProductImages, withSignedPublicProductImages } from "./products.server";
 
 async function assertAdmin(supabase: Parameters<typeof withSignedProductImages>[0], userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -24,7 +24,10 @@ export const getPublicProducts = createServerFn({ method: "GET" }).handler(async
     console.error("Could not load public products", error.message);
     throw new Error("Products are temporarily unavailable.");
   }
-  return withSignedProductImages(supabase, data);
+  // The public client above verifies publication through row permissions.
+  // Privileged access is limited to signing those verified catalog photo paths.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return withSignedPublicProductImages(supabaseAdmin, data);
 });
 
 export const getProductManager = createServerFn({ method: "GET" })

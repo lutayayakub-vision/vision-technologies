@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Visitors can view published product photos" ON storage.objects;
