@@ -1,45 +1,83 @@
 export const navigation = [
-  { label: "Shop", href: "#shop" },
-  { label: "Services", href: "#services" },
-  { label: "Global Process", href: "#global-process" },
-  { label: "Warranty & Trust", href: "#warranty-trust" },
-  { label: "Get a Quote", href: "#quote" },
+  { label: "Shop", to: "/shop" },
+  { label: "Services", to: "/services" },
+  { label: "Global Process", to: "/global-process" },
+  { label: "Warranty & Trust", to: "/warranty-trust" },
+  { label: "Get a Quote", to: "/quote" },
 ] as const;
 
 export const services = [
   {
+    slug: "smartphone-tablet-repair",
     icon: "phone",
+    theme: "cyan",
+    visual: "phone",
     title: "Smartphone & Tablet Repair",
+    shortTitle: "Phones & Tablets",
     text: "Screens, batteries, charging ports, cameras and liquid damage for leading phone and tablet brands.",
+    heroTitle: "Your everyday device, clear and reliable again.",
+    heroText: "From a cracked display to unreliable charging, we isolate the fault, explain the repair path and test the essentials before your phone or tablet comes back to you.",
     turnaround: "Same-day walk-in • 24–72h express mail-in",
     warranty: "90-day international repair warranty",
     device: "Smartphone & Tablet",
+    repairs: ["Cracked screens and display faults", "Battery and charging-port problems", "Camera, speaker and button issues", "Liquid-damage and power assessment"],
+    checks: ["Display, touch and brightness testing", "Battery and charging checks", "Camera, audio and connection checks"],
   },
   {
+    slug: "laptop-macbook-pc-repair",
     icon: "laptop",
+    theme: "coral",
+    visual: "laptop",
     title: "Laptop & MacBook / PC Repair",
+    shortTitle: "Laptops & PCs",
     text: "Screens, keyboards, batteries, thermals, storage and performance repairs for laptops, MacBooks and PCs.",
+    heroTitle: "More speed, more life, less downtime.",
+    heroText: "Whether your work laptop is slowing down or your PC will not start, we match the repair to the fault and check performance before handing it back.",
     turnaround: "Same-day diagnostics • 1–3 days typical repair",
     warranty: "90-day international repair warranty",
     device: "Laptop / MacBook / PC",
+    repairs: ["Screens, keyboards and trackpads", "Batteries, charging and power faults", "Storage, memory and performance upgrades", "Cooling, thermal and startup problems"],
+    checks: ["Startup and operating-system checks", "Charging, battery and thermal testing", "Keyboard, ports and performance checks"],
   },
   {
+    slug: "micro-soldering-logic-board",
     icon: "circuit",
+    theme: "teal",
+    visual: "bench",
     title: "Micro-Soldering & Logic Board",
+    shortTitle: "Board-Level Repair",
     text: "Board-level diagnostics, connector repair, power faults and precision micro-soldering for complex failures.",
+    heroTitle: "Precision repair at the circuit level.",
+    heroText: "For devices that need more than a replacement part, our board-level path investigates connectors, power faults and damaged circuits before confirming the next step.",
     turnaround: "2–5 days typical • confirmed after diagnostics",
     warranty: "90-day warranty on the repaired circuit",
     device: "Micro-Soldering / Logic Board",
+    repairs: ["Charging and data-connector repair", "Power-rail and startup fault diagnosis", "Damaged pad and component repair", "Liquid-damage board assessment"],
+    checks: ["Power-draw and startup measurements", "Connector and circuit inspection", "Post-repair function and stability checks"],
   },
   {
+    slug: "mail-in-express-diagnostics",
     icon: "shipping",
+    theme: "gold",
+    visual: "shipping",
     title: "Mail-In / Express Diagnostics",
+    shortTitle: "Global Mail-In",
     text: "A clear international intake, insured shipping guidance and tracked return delivery for remote customers.",
+    heroTitle: "Uganda-based expertise, wherever you are.",
+    heroText: "Start with a remote quote, receive packing and insured-shipping guidance, then follow a clear repair and tracked-return process built for international customers.",
     turnaround: "24–72h express courier turnaround",
     warranty: "90-day international repair warranty",
     device: "Mail-In / Express Diagnostics",
+    repairs: ["Remote device and issue assessment", "Insured mail-in packing guidance", "Express diagnostics and repair confirmation", "Tracked return-delivery coordination"],
+    checks: ["Region and courier availability confirmed", "Repair scope approved before work", "Device checked before tracked return"],
   },
 ] as const;
+
+export type Service = (typeof services)[number];
+
+export function getServiceBySlug(slug: string) {
+  return services.find((service) => service.slug === slug);
+}
 
 export const processSteps = [
   { n: "01", title: "Booking / Quote", text: "Tell us the device, issue, region and preferred currency. We confirm the repair path before work begins." },

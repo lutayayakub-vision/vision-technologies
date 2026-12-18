@@ -65,6 +65,8 @@
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
   --color-glass-highlight: var(--glass-highlight);
+  --color-service-accent: var(--service-accent);
+  --color-service-accent-foreground: var(--service-accent-foreground);
   --font-display: "Space Grotesk", sans-serif;
   --font-sans: "Inter", sans-serif;
   --color-sidebar: var(--sidebar);
@@ -101,6 +103,8 @@
   --glass: oklch(1 0 0 / 0.45);
   --glass-strong: oklch(1 0 0 / 0.62);
   --glass-highlight: oklch(1 0 0 / 0.88);
+  --service-accent: var(--primary);
+  --service-accent-foreground: var(--primary-foreground);
   --gradient-brand: linear-gradient(120deg, var(--primary), var(--secondary) 58%, var(--accent));
   --shadow-glass: 0 20px 60px -20px color-mix(in oklab, var(--primary) 45%, transparent);
   --shadow-showcase: 0 24px 60px -18px color-mix(in oklab, var(--primary) 28%, transparent), inset 0 1px 0 var(--glass-highlight);
