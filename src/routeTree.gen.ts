@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as AuthenticatedProductsManageRouteImport } from './routes/_authenticated/products/manage'
 
 const IndexRoute = IndexRouteImport.update({
@@ -28,6 +32,26 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuoteRoute = QuoteRouteImport.update({
+  id: '/quote',
+  path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const AuthenticatedProductsManageRoute =
   AuthenticatedProductsManageRouteImport.update({
     id: '/products/manage',
@@ -38,11 +62,18 @@ const AuthenticatedProductsManageRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/quote': typeof QuoteRoute
+  '/services': typeof ServicesRouteWithChildren
+  '/shop': typeof ShopRoute
+  '/services/': typeof ServicesIndexRoute
   '/products/manage': typeof AuthenticatedProductsManageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/quote': typeof QuoteRoute
+  '/shop': typeof ShopRoute
+  '/services': typeof ServicesIndexRoute
   '/products/manage': typeof AuthenticatedProductsManageRoute
 }
 export interface FileRoutesById {
@@ -50,18 +81,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/quote': typeof QuoteRoute
+  '/services': typeof ServicesRouteWithChildren
+  '/shop': typeof ShopRoute
+  '/services/': typeof ServicesIndexRoute
   '/_authenticated/products/manage': typeof AuthenticatedProductsManageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/products/manage'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/quote'
+    | '/services'
+    | '/shop'
+    | '/services/'
+    | '/products/manage'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/products/manage'
+  to: '/' | '/auth' | '/quote' | '/shop' | '/services' | '/products/manage'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/quote'
+    | '/services'
+    | '/shop'
+    | '/services/'
     | '/_authenticated/products/manage'
   fileRoutesById: FileRoutesById
 }
@@ -69,6 +115,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  QuoteRoute: typeof QuoteRoute
+  ServicesRoute: typeof ServicesRouteWithChildren
+  ShopRoute: typeof ShopRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -94,6 +143,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quote': {
+      id: '/quote'
+      path: '/quote'
+      fullPath: '/quote'
+      preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/': {
+      id: '/services/'
+      path: '/'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/_authenticated/products/manage': {
       id: '/_authenticated/products/manage'
       path: '/products/manage'
@@ -115,10 +192,25 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ServicesRouteChildren {
+  ServicesIndexRoute: typeof ServicesIndexRoute
+}
+
+const ServicesRouteChildren: ServicesRouteChildren = {
+  ServicesIndexRoute: ServicesIndexRoute,
+}
+
+const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
+  ServicesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  QuoteRoute: QuoteRoute,
+  ServicesRoute: ServicesRouteWithChildren,
+  ShopRoute: ShopRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

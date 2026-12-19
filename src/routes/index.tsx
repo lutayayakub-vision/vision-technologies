@@ -23,10 +23,11 @@ import bench from "../assets/bench.png.asset.json";
 import { ArrowRight, Check, CircuitBoard, Clock3, Laptop, PackageCheck, PackageOpen, ShieldCheck, ShoppingBag, Smartphone } from "lucide-react";
 import { QuoteDialog } from "@/components/quote-dialog";
 import { CinematicPhoto } from "@/components/cinematic-photo";
-import { formatProductPrice } from "@/lib/product-pricing";
+import { TiltCard } from "@/components/tilt-card";
+import { ProductsSection, ShopContactSection } from "@/components/products-section";
+import { ServiceCard } from "@/components/service-card";
 import { publicProductsQueryOptions } from "@/lib/products";
 import {
-  navigation,
   processSteps,
   services,
   trustItems,
@@ -50,84 +51,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function useCursorParallax() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const x = (e.clientX / window.innerWidth - 0.5) * 2;
-        const y = (e.clientY / window.innerHeight - 0.5) * 2;
-        el.style.setProperty("--mx", x.toFixed(3));
-        el.style.setProperty("--my", y.toFixed(3));
-      });
-    };
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-  return ref;
-}
-
 const depth = (n: number, extra = ""): CSSProperties => ({
   transform: `translate3d(calc(var(--mx, 0) * ${n}px), calc(var(--my, 0) * ${n}px), 0) ${extra}`,
   transition: "transform 0.25s ease-out",
 });
-
-function TiltCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const reduceMotion = useReducedMotion();
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const glowX = useMotionValue(50);
-  const glowY = useMotionValue(50);
-  const springX = useSpring(pointerX, { stiffness: 220, damping: 24, mass: 0.5 });
-  const springY = useSpring(pointerY, { stiffness: 220, damping: 24, mass: 0.5 });
-  const rotateX = useTransform(springY, [-0.5, 0.5], [7, -7]);
-  const rotateY = useTransform(springX, [-0.5, 0.5], [-7, 7]);
-  const glow = useMotionTemplate`radial-gradient(26rem circle at ${glowX}% ${glowY}%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 62%)`;
-
-  const move = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduceMotion) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width;
-    const y = (event.clientY - bounds.top) / bounds.height;
-    pointerX.set(x - 0.5);
-    pointerY.set(y - 0.5);
-    glowX.set(x * 100);
-    glowY.set(y * 100);
-  };
-
-  const leave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-    glowX.set(50);
-    glowY.set(50);
-  };
-
-  return (
-    <motion.div
-      onPointerMove={move}
-      onPointerLeave={leave}
-      whileHover={reduceMotion ? { y: 0 } : { y: -5 }}
-      whileTap={reduceMotion ? { scale: 1 } : { scale: 0.99 }}
-      style={{
-        rotateX: reduceMotion ? 0 : rotateX,
-        rotateY: reduceMotion ? 0 : rotateY,
-        transformPerspective: 900,
-        transformStyle: "preserve-3d",
-      }}
-      className={`glass group relative overflow-hidden rounded-3xl ${className}`}
-    >
-      <motion.div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: glow }}
-      />
-      <div className="relative h-full">{children}</div>
-    </motion.div>
-  );
-}
 
 type ShowcaseLayerProps = {
   x: MotionValue<number>;
@@ -257,12 +184,12 @@ function HeroSection({ onQuote }: { onQuote: () => void }) {
           >
             <span className="relative z-10">Get a free quote</span>
           </button>
-          <a
-            href="#services"
+          <Link
+            to="/services"
             className="glass action-sheen rounded-full px-7 py-3.5 font-semibold transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.98]"
           >
             <span className="relative z-10">Explore services</span>
-          </a>
+          </Link>
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
           {[
@@ -385,51 +312,7 @@ function HeroSection({ onQuote }: { onQuote: () => void }) {
   );
 }
 
-const serviceIcons = {
-  phone: Smartphone,
-  laptop: Laptop,
-  circuit: CircuitBoard,
-  shipping: PackageCheck,
-};
-
-function ProductsSection() {
-  const { data: products } = useSuspenseQuery(publicProductsQueryOptions());
-
-  return (
-    <section id="shop" className="mx-auto w-[min(1200px,calc(100%-2rem))] scroll-mt-36 py-20">
-      <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Vision product collection</span>
-      <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Tech you can <span className="text-gradient">make yours.</span></h2>
-      <p className="mt-4 max-w-2xl text-muted-foreground">Explore products selected by the Vision team. Contact the shop directly to confirm availability, pricing and delivery.</p>
-      {products.length === 0 ? (
-        <div className="glass mt-12 rounded-3xl p-10 text-center"><PackageOpen className="mx-auto h-10 w-10 text-primary" /><h3 className="mt-4 font-display text-xl font-bold">New products are being prepared</h3><p className="mt-2 text-sm text-muted-foreground">Check back soon or send a repair quote request today.</p></div>
-      ) : (
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <TiltCard key={product.id} className="h-full">
-              <div className="flex h-full flex-col p-4">
-                <div className="relative overflow-hidden rounded-2xl bg-primary/10">
-                  {product.imageUrl ? <CinematicPhoto src={product.imageUrl} alt={product.name} loading="lazy" width={640} height={480} className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center"><ShoppingBag className="h-12 w-12 text-primary" /></div>}
-                  <span className="glass-showcase absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold">{product.category}</span>
-                </div>
-                <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
-                  <div className="flex items-start justify-between gap-3"><h3 className="font-display text-xl font-bold">{product.name}</h3><span className="shrink-0 font-display text-lg font-bold text-gradient">{formatProductPrice(product.priceCents, product.currency)}</span></div>
-                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{product.description || "Contact the team for full product details."}</p>
-                  <div className="mt-auto pt-5">
-                    <p className="mb-3 text-xs font-semibold text-primary">{product.inStock ? "In stock" : "Ask about availability"}</p>
-                    <a href="#shop-contact" className="glass action-sheen flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"><span className="relative z-10">Contact the shop</span><ArrowRight className="relative z-10 h-4 w-4" /></a>
-                  </div>
-                </div>
-              </div>
-            </TiltCard>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
 function Index() {
-  const scene = useCursorParallax();
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quoteDevice, setQuoteDevice] = useState<DeviceType>("Smartphone & Tablet");
   const openQuote = (device: DeviceType = "Smartphone & Tablet") => {
@@ -438,41 +321,7 @@ function Index() {
   };
 
   return (
-    <div ref={scene} className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      {/* animated color blobs */}
-      <div className="pointer-events-none fixed inset-0 -z-0">
-        <div style={depth(-40)} className="absolute -left-32 top-0 h-[32rem] w-[32rem]">
-          <div className="animate-blob h-full w-full rounded-full bg-primary opacity-40 blur-3xl" />
-        </div>
-        <div style={depth(50)} className="absolute right-0 top-40 h-[28rem] w-[28rem]">
-          <div className="animate-blob h-full w-full rounded-full bg-secondary opacity-35 blur-3xl" style={{ animationDelay: "-5s" }} />
-        </div>
-        <div style={depth(-30)} className="absolute bottom-0 left-1/3 h-[26rem] w-[26rem]">
-          <div className="animate-blob h-full w-full rounded-full bg-accent opacity-50 blur-3xl" style={{ animationDelay: "-9s" }} />
-        </div>
-      </div>
-
-      <header className="sticky top-2 z-50 mx-auto mt-3 w-[min(1200px,calc(100%-2rem))] md:top-4">
-        <nav aria-label="Main navigation" className="glass flex flex-wrap items-center justify-between gap-x-4 rounded-[1.75rem] px-4 py-3 md:rounded-full md:px-5">
-          <a href="#top" className="flex items-center gap-2 font-display text-lg font-bold">
-            <span className="bg-brand grid h-9 w-9 place-items-center rounded-full text-primary-foreground">V</span>
-            <span className="hidden sm:inline">Vision <span className="text-gradient">Tech & Repair</span></span>
-          </a>
-          <div className="order-3 flex w-full flex-wrap justify-center gap-x-5 gap-y-2 border-t border-glass-highlight/70 pt-3 text-xs font-semibold text-muted-foreground md:order-2 md:w-auto md:gap-7 md:border-0 md:pt-0 md:text-sm">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href} className="transition-colors hover:text-foreground">{item.label}</a>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => openQuote()}
-            className="bg-brand action-sheen order-2 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 md:order-3"
-          >
-            <span className="relative z-10">Free quote</span>
-          </button>
-        </nav>
-      </header>
-
+    <>
       <main id="top" className="relative z-10">
         {/* Hero */}
         <HeroSection onQuote={() => openQuote()} />
@@ -483,41 +332,12 @@ function Index() {
           <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Expert care, <span className="text-gradient">wherever you are.</span></h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">Walk in for same-day help where available, or choose our express mail-in path. Every card shows the expected timing and coverage before you request a quote.</p>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {services.map((service) => {
-              const Icon = serviceIcons[service.icon];
-              return (
-                <TiltCard key={service.title} className="h-full">
-                  <div className="flex h-full flex-col p-7">
-                    <div className="bg-brand grid h-14 w-14 place-items-center rounded-2xl text-primary-foreground shadow-lg shadow-primary/20">
-                      <Icon className="h-7 w-7" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-5 font-display text-xl font-bold">{service.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{service.text}</p>
-                    <div className="mt-6 space-y-3 text-xs font-medium">
-                      <div className="flex items-start gap-2"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{service.turnaround}</span></div>
-                      <div className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" /><span>{service.warranty}</span></div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openQuote(service.device)}
-                      className="glass action-sheen mt-7 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-                    >
-                      <span className="relative z-10">Quick quote</span><ArrowRight className="relative z-10 h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </TiltCard>
-              );
-            })}
+            {services.map((service) => <ServiceCard key={service.slug} service={service} onQuote={openQuote} />)}
           </div>
         </section>
 
-        <ProductsSection />
-        <section id="shop-contact" className="mx-auto w-[min(1200px,calc(100%-2rem))] scroll-mt-36 pb-12">
-          <div className="glass-showcase rounded-3xl p-8">
-            <h2 className="font-display text-2xl font-bold">Contact the shop</h2>
-            <p className="mt-3 text-muted-foreground">Vision Technologies & Repair is based in Uganda. Phone, WhatsApp and email details will be added here soon. Purchases are arranged directly with the Vision team; no payment is taken on this website.</p>
-          </div>
-        </section>
+        <ProductsSection variant="home" />
+        <ShopContactSection />
 
         {/* Global process */}
         <section id="global-process" className="mx-auto grid w-[min(1200px,calc(100%-2rem))] scroll-mt-36 items-center gap-12 py-20 lg:grid-cols-2">
@@ -584,19 +404,15 @@ function Index() {
               <button type="button" onClick={() => openQuote()} className="action-sheen rounded-full bg-background px-7 py-3.5 font-semibold text-foreground shadow-xl transition-transform hover:-translate-y-1">
                 <span className="relative z-10">Start my free quote</span>
               </button>
-              <a href="#global-process" className="action-sheen rounded-full border border-primary-foreground/60 bg-background/15 px-7 py-3.5 font-semibold backdrop-blur-md transition-transform hover:-translate-y-1">
+              <Link to="/global-process" className="action-sheen rounded-full border border-primary-foreground/60 bg-background/15 px-7 py-3.5 font-semibold backdrop-blur-md transition-transform hover:-translate-y-1">
                 <span className="relative z-10">See the global process</span>
-              </a>
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="glass relative z-10 mx-auto mb-6 flex w-[min(1200px,calc(100%-2rem))] flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-[1.75rem] px-6 py-5 text-center text-sm text-muted-foreground md:rounded-full">
-        <span>© {new Date().getFullYear()} Vision Technologies & Repair. All rights reserved.</span>
-        <Link to="/products/manage" className="font-semibold text-primary transition-colors hover:text-foreground">Product manager</Link>
-      </footer>
       <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} initialDevice={quoteDevice} />
-    </div>
+    </>
   );
 }

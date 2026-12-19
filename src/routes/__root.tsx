@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -12,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -123,6 +125,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const privatePage = pathname === "/auth" || pathname.startsWith("/products/manage");
   const router = useRouter();
 
   useEffect(() => {
@@ -137,7 +141,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {privatePage ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
     </QueryClientProvider>
   );
 }
